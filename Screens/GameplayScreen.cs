@@ -16,37 +16,52 @@ namespace FinalProject.Screens
         private float _spawnInterval = 1.5f;
         private Random _random;
 
-        // UI ELEMENTLERİ
+       
         private int _score = 0;
         private int _playerHealth = 100; 
         private float _scoreTimer = 0f;  
         private Texture2D _uiTexture; 
 
+    
+        private float _gameTimer = 60f; 
+
         private readonly int[][,] _digits = new int[][,]
         {
-            new int[,] { {1,1,1}, {1,0,1}, {1,0,1}, {1,0,1}, {1,1,1} }, 
-            new int[,] { {0,1,0}, {0,1,0}, {0,1,0}, {0,1,0}, {0,1,0} }, 
-            new int[,] { {1,1,1}, {0,0,1}, {1,1,1}, {1,0,0}, {1,1,1} }, 
-            new int[,] { {1,1,1}, {0,0,1}, {1,1,1}, {0,0,1}, {1,1,1} }, 
-            new int[,] { {1,0,1}, {1,0,1}, {1,1,1}, {0,0,1}, {0,0,1} }, 
-            new int[,] { {1,1,1}, {1,0,0}, {1,1,1}, {0,0,1}, {1,1,1} }, 
-            new int[,] { {1,1,1}, {1,0,0}, {1,1,1}, {1,0,1}, {1,1,1} }, 
-            new int[,] { {1,1,1}, {0,0,1}, {0,0,1}, {0,0,1}, {0,0,1} }, 
-            new int[,] { {1,1,1}, {1,0,1}, {1,1,1}, {1,0,1}, {1,1,1} }, 
-            new int[,] { {1,1,1}, {1,0,1}, {1,1,1}, {0,0,1}, {1,1,1} }  
+            new int[,] { {1,1,1}, {1,0,1}, {1,0,1}, {1,0,1}, {1,1,1} }, // 0
+            new int[,] { {0,1,0}, {0,1,0}, {0,1,0}, {0,1,0}, {0,1,0} }, // 1
+            new int[,] { {1,1,1}, {0,0,1}, {1,1,1}, {1,0,0}, {1,1,1} }, // 2
+            new int[,] { {1,1,1}, {0,0,1}, {1,1,1}, {0,0,1}, {1,1,1} }, // 3
+            new int[,] { {1,0,1}, {1,0,1}, {1,1,1}, {0,0,1}, {0,0,1} }, // 4
+            new int[,] { {1,1,1}, {1,0,0}, {1,1,1}, {0,0,1}, {1,1,1} }, // 5
+            new int[,] { {1,1,1}, {1,0,0}, {1,1,1}, {1,0,1}, {1,1,1} }, // 6
+            new int[,] { {1,1,1}, {0,0,1}, {0,0,1}, {0,0,1}, {0,0,1} }, // 7
+            new int[,] { {1,1,1}, {1,0,1}, {1,1,1}, {1,0,1}, {1,1,1} }, // 8
+            new int[,] { {1,1,1}, {1,0,1}, {1,1,1}, {0,0,1}, {1,1,1} }  // 9
         };
 
         public override void Update(GameTime gameTime)
         {
+            
+            
             SoundManager.Instance.UpdateMusic((float)gameTime.ElapsedGameTime.TotalSeconds);
 
-            
+           
             if (_player != null)
             {
                 
-                _player.Update(gameTime);
+                _gameTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
 
                 
+                if (_gameTimer <= 0f)
+                {
+                    _gameTimer = 0f; 
+                    ScreenManager.Instance.ChangeScreen(new WinScreen()); 
+                    return;
+                }
+
+                _player.Update(gameTime);
+
+               
                 _scoreTimer += (float)gameTime.ElapsedGameTime.TotalSeconds;
                 if (_scoreTimer >= 1f)
                 {
@@ -64,7 +79,7 @@ namespace FinalProject.Screens
                     _spawnTimer = 0f;
                 }
 
-            
+             
                 for (int i = _enemies.Count - 1; i >= 0; i--)
                 {
                     _enemies[i].UpdateTowardsPlayer(gameTime, _player.Position);
@@ -72,18 +87,13 @@ namespace FinalProject.Screens
                     if (_enemies[i].Bounds.Intersects(_player.Bounds))
                     {
                         _playerHealth -= 20; 
-                        
-                        
                         _player.TakeDamage(); 
-
-                        SoundManager.Instance.PlayDamageSound();
+                        SoundManager.Instance.PlayDamageSound(); 
 
                         _enemies.RemoveAt(i); 
 
                         if (_playerHealth <= 0)
                         {
-                            SoundManager.Instance.PlayGameOverSound();
-                            
                             ScreenManager.Instance.ChangeScreen(new GameOverScreen());
                             return;
                         }
@@ -127,26 +137,30 @@ namespace FinalProject.Screens
 
             if (_uiTexture != null)
             {
-                
+               
                 spriteBatch.Draw(_uiTexture, new Rectangle(20, 20, 200, 25), Color.Black);
                 int barWidth = (int)((_playerHealth / 100f) * 200);
                 Color healthColor = _playerHealth > 40 ? Color.LimeGreen : Color.Red;
                 spriteBatch.Draw(_uiTexture, new Rectangle(20, 20, barWidth, 25), healthColor);
 
                 
-                DrawRetroScore(spriteBatch, _score, new Vector2(1150, 20));
+                int currentSeconds = (int)Math.Ceiling(_gameTimer);
+                DrawRetroNumber(spriteBatch, currentSeconds, new Vector2(240, 20), Color.Cyan); 
+             
+                DrawRetroNumber(spriteBatch, _score, new Vector2(1150, 20), Color.Gold);
             }
         }
 
-        private void DrawRetroScore(SpriteBatch spriteBatch, int score, Vector2 startPos)
+        
+        private void DrawRetroNumber(SpriteBatch spriteBatch, int value, Vector2 startPos, Color color)
         {
-            string scoreStr = score.ToString();
+            string valStr = value.ToString();
             int pixelSize = 5; 
             int digitSpacing = 25; 
 
-            for (int s = 0; s < scoreStr.Length; s++)
+            for (int s = 0; s < valStr.Length; s++)
             {
-                int digit = scoreStr[s] - '0'; 
+                int digit = valStr[s] - '0'; 
                 int[,] map = _digits[digit];
 
                 for (int row = 0; row < 5; row++)
@@ -157,7 +171,7 @@ namespace FinalProject.Screens
                         {
                             float posX = startPos.X + (s * digitSpacing) + (col * pixelSize);
                             float posY = startPos.Y + (row * pixelSize);
-                            spriteBatch.Draw(_uiTexture, new Rectangle((int)posX, (int)posY, pixelSize, pixelSize), Color.Gold);
+                            spriteBatch.Draw(_uiTexture, new Rectangle((int)posX, (int)posY, pixelSize, pixelSize), color);
                         }
                     }
                 }
