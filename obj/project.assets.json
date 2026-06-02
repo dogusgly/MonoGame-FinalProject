@@ -300,11 +300,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/Users/dogusgulay/Desktop/proje/FinalProject/FinalProject.csproj",
+      "projectUniqueName": "/Users/dogusgulay/Desktop/proje/FinalProject/MonoGame-FinalProject/FinalProject.csproj",
       "projectName": "FinalProject",
-      "projectPath": "/Users/dogusgulay/Desktop/proje/FinalProject/FinalProject.csproj",
+      "projectPath": "/Users/dogusgulay/Desktop/proje/FinalProject/MonoGame-FinalProject/FinalProject.csproj",
       "packagesPath": "/Users/dogusgulay/.nuget/packages/",
-      "outputPath": "/Users/dogusgulay/Desktop/proje/FinalProject/obj/",
+      "outputPath": "/Users/dogusgulay/Desktop/proje/FinalProject/MonoGame-FinalProject/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "/Users/dogusgulay/.nuget/NuGet/NuGet.Config"
